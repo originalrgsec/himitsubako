@@ -64,16 +64,17 @@ def isolated_keychain_backend() -> Iterator:
     finally:
         # Best-effort teardown: delete every key we recorded, tolerating
         # whatever PasswordDeleteError shape the keyring plugin exposes.
-        try:
+        # Skipping teardown when keyring is absent must not use `return`
+        # inside `finally`, which would silence the test's own exception (B012).
+        with contextlib.suppress(ImportError):
             import keyring
-        except ImportError:
-            return
-        for key in created:
-            # Already gone, or the keyring plugin is in a weird state.
-            # Either way, there is nothing useful we can do during
-            # teardown except not mask the original test failure.
-            with contextlib.suppress(Exception):
-                keyring.delete_password(service, key)
+
+            for key in created:
+                # Already gone, or the keyring plugin is in a weird state.
+                # Either way, there is nothing useful we can do during
+                # teardown except not mask the original test failure.
+                with contextlib.suppress(Exception):
+                    keyring.delete_password(service, key)
 
 
 class TestKeychainRoundTrip:
