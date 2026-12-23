@@ -85,10 +85,7 @@ publish = [
     # Used by the release workflow only (HMB-S016), never installed
     # into runtime or dev/test dependency sets. See
     # Obsidian/code/oss-health-policy-scores.md for the audit trail.
-    # build 1.4.3 excluded because it was <7 days old at scoring time
-    # (supply-chain quarantine). Pin can be loosened once 1.4.3 ages
-    # past the quarantine window.
-    "build>=1.4,<2.0,!=1.4.3",
+    "build>=1.4,<2.0",
     "twine>=7.0,<8.0",
 ]
 
@@ -128,13 +125,17 @@ markers = [
 # 2026-11-02 audit: floors set to the minimum fixed version per pip-audit
 # (PYSEC/GHSA IDs listed in CHANGELOG 0.9.1).
 [tool.uv]
+# 7-day supply-chain quarantine, enforced at resolution time. It also covers
+# build-isolation dependencies (hatchling). Needs a uv that accepts a relative
+# span; the workflows pin one.
+exclude-newer = "7 days"
 constraint-dependencies = [
     "urllib3>=2.8.0",
     "certifi>=2026.10.18",
     "cryptography>=50.0.0",
     "idna>=3.15",
     "oauthlib>=4.0.0",
-    "pyasn1>=0.6.4",  # 0.6.5 (4 GHSAs) quarantined until 2026-11-03
+    "pyasn1>=0.6.5",
     "pymdown-extensions>=11.0.1",
 ]
 
