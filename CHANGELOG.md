@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+- **7-day dependency quarantine enforced by uv.** `[tool.uv] exclude-newer =
+  "7 days"` keeps any release younger than 7 days out of `uv.lock`. The
+  re-lock moved two docs-only packages back to releases that satisfy it:
+  docutils 0.23.2 → 0.23.1 (which still carries both CVE fixes) and
+  pymdown-extensions 14.0.1 → 14.0.
+- **pyasn1 floor raised to 0.6.5.** The quarantine that held it at 0.6.4 has
+  passed. The lock already resolved to 0.6.5.
+
+### Changed
+
+- Every workflow installs with `uv sync --locked`, so a lockfile that does
+  not match `pyproject.toml` fails the job instead of being re-resolved.
+- Workflows pin uv 0.13.6. They previously installed the newest uv release
+  on every run. Every job now has a timeout.
+- Dropped the expired `build!=1.4.3` exclusion from the `publish` extra.
+
 ## [0.9.3] - 2026-11-02
 
 Release-pipeline fix. Supersedes 0.9.2, which was tagged but never
